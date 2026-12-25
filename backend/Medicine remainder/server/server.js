@@ -6,19 +6,18 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 const app = express();
-const PORT = 5000;
-const JWT_SECRET = "medicine_reminder_secret_key_2026";
-
+const PORT = process.env.PORT || 5000;
+const JWT_SECRET = process.env.JWT_SECRET || "medicine_reminder_secret_key_2026";
 // Middleware
 app.use(express.json());
 
 app.use(cors({
-    origin: "http://localhost:3000",
+    origin: process.env.CLIENT_URL || "http://localhost:3000",
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"]
 }));
 
 // MongoDB Connection
-mongoose.connect("mongodb://127.0.0.1:27017/MedicineReminderApp")
+mongoose.connect(process.env.MONGO_URI)
     .then(() => {
         console.log("MongoDB connected successfully!");
 
