@@ -7,9 +7,10 @@ import AddMedicine from "./components/addmedicine";
 import EditMedicine from "./components/editmedicine";
 import "./App.css";
 
-const API_URL = process.env.REACT_APP_API_URL || "https://capstone-project-medicine-remainder.onrender.com";
+const API_URL =
+  process.env.REACT_APP_API_URL ||
+  "https://onrender.com";
 
-function App() {
     const [token, setToken] = useState(() => localStorage.getItem("medicineToken") || "");
     const [user, setUser] = useState(() => {
         const saved = localStorage.getItem("medicineUser");
@@ -203,6 +204,6 @@ function App() {
             </Routes>
         </BrowserRouter>
     );
-}
+
 
 export default App;
