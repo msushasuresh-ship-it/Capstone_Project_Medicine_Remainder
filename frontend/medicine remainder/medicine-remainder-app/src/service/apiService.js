@@ -1,7 +1,7 @@
 
 import axios from 'axios';
 
-const API_URL = "http://localhost:5000";
+const API_URL = "https://capstone-project-medicine-remainder.onrender.com";
 
 // Check Server Status
 export const checkStatus = () => {
