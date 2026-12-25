@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+const DEFAULT_API_URL =
+    process.env.REACT_APP_API_URL ||
+    "https://onrender.com";
+
 function Register({ apiUrl }) {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
@@ -8,6 +12,10 @@ function Register({ apiUrl }) {
     const [error, setError] = useState("");
 
     const navigate = useNavigate();
+
+    const baseUrl = (
+        apiUrl && !apiUrl.includes("localhost") ? apiUrl : DEFAULT_API_URL
+    ).replace(/\/+$/, "");
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -19,7 +27,7 @@ function Register({ apiUrl }) {
         }
 
         try {
-            const response = await fetch(`${apiUrl}/register`, {
+            const response = await fetch(`${baseUrl}/register`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name: name.trim(), email: email.trim(), password })
@@ -44,9 +52,8 @@ function Register({ apiUrl }) {
                 <div className="login-icon">💊</div>
                 <h1>Medicine Reminder</h1>
                 <p>Never Miss Your Medicine!</p>
-                           
                 <h2>Register</h2>
-                 </center>
+                </center>
 
                 {error && <p className="error-message">{error}</p>}
 
@@ -87,4 +94,3 @@ function Register({ apiUrl }) {
 }
 
 export default Register;
-

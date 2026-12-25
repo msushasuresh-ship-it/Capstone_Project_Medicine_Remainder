@@ -7,10 +7,12 @@ import AddMedicine from "./components/addmedicine";
 import EditMedicine from "./components/editmedicine";
 import "./App.css";
 
-const API_URL =
-  process.env.REACT_APP_API_URL ||
-  "https://onrender.com";
+const API_URL = (
+    process.env.REACT_APP_API_URL ||
+    "https://onrender.com"
+).replace(/\/+$/, "");
 
+function App() {
     const [token, setToken] = useState(() => localStorage.getItem("medicineToken") || "");
     const [user, setUser] = useState(() => {
         const saved = localStorage.getItem("medicineUser");
@@ -204,6 +206,6 @@ const API_URL =
             </Routes>
         </BrowserRouter>
     );
-
+}
 
 export default App;
