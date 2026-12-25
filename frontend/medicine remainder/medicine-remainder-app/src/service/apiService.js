@@ -33,7 +33,6 @@ export const updateMedicineToDB = (id, updatedMedicine) => {
     return axios.put(`${API_URL}/medicines/${id}`, updatedMedicine);
 };
 
-// Mark Medicine as Taken
 export const markMedicineTaken = (id) => {
-    return axios.patch(`${API_URL}/medicines/${id}`);
+    return axios.patch(`${API_URL}/medicines/${id}/taken`);
 };
