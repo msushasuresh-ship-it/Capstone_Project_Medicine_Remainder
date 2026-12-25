@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
+const DEFAULT_API_URL =
+    process.env.REACT_APP_API_URL ||
+    "https://onrender.com";
+
 function Login({ apiUrl, onLoginSuccess }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
@@ -8,12 +12,16 @@ function Login({ apiUrl, onLoginSuccess }) {
 
     const navigate = useNavigate();
 
+    const baseUrl = (
+        apiUrl && !apiUrl.includes("localhost") ? apiUrl : DEFAULT_API_URL
+    ).replace(/\/+$/, "");
+
     const handleSubmit = async (event) => {
         event.preventDefault();
         setError("");
 
         try {
-            const response = await fetch(`${apiUrl}/login`, {
+            const response = await fetch(`${baseUrl}/login`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email: email.trim(), password })
@@ -41,7 +49,6 @@ function Login({ apiUrl, onLoginSuccess }) {
                 <p>Never Miss Your Medicine!</p>
                 <h2>Login</h2>
                 </center>
-
 
                 {error && <p className="error-message">{error}</p>}
 
