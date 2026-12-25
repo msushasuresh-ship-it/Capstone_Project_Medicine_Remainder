@@ -7,7 +7,7 @@ import AddMedicine from "./components/addmedicine";
 import EditMedicine from "./components/editmedicine";
 import "./App.css";
 
-const API_URL = process.env.REACT_APP_API_URL || "http://localhost:5000";
+const API_URL = process.env.REACT_APP_API_URL || "https://capstone-project-medicine-remainder.onrender.com";
 
 function App() {
     const [token, setToken] = useState(() => localStorage.getItem("medicineToken") || "");
