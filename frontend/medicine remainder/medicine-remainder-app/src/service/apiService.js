@@ -1,41 +1,49 @@
-import axios from 'axios';
+import axios from "axios";
 
 const RAW_API_URL =
-  process.env.REACT_APP_API_URL ||
-  'https://onrender.com';
+    process.env.REACT_APP_API_URL ||
+    "https://capstone-project-medicine-remainder.onrender.com";
 
-const API_URL = RAW_API_URL.replace(/\/+$/, '');
+const API_URL = RAW_API_URL.replace(/\/+$/, "");
+
+const api = axios.create({
+    baseURL: API_URL,
+    headers: { "Content-Type": "application/json" }
+});
+
+api.interceptors.request.use((config) => {
+    const token = localStorage.getItem("token");
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+});
 
 // Check Server Status
-export const checkStatus = () => {
-  return axios.get(`${API_URL}/status`);
-};
+export const checkStatus = () => api.get("/status");
+
+// Auth
+export const loginUser = (credentials) => api.post("/login", credentials);
+export const registerUser = (userData) => api.post("/register", userData);
 
 // Add Medicine
-export const addMedicineToDB = (newMedicine) => {
-  return axios.post(`${API_URL}/medicines`, newMedicine);
-};
+export const addMedicineToDB = (newMedicine) => api.post("/medicines", newMedicine);
 
 // Fetch All Medicines
-export const fetchAllMedicines = () => {
-  return axios.get(`${API_URL}/medicines`);
-};
+export const fetchAllMedicines = () => api.get("/medicines");
+
+// Fetch Today's Medicines
+export const fetchTodaysMedicines = () => api.get("/medicines/today");
 
 // Fetch Medicine by ID
-export const findMedicineInDB = (id) => {
-  return axios.get(`${API_URL}/medicines/${id}`);
-};
+export const findMedicineInDB = (id) => api.get(`/medicines/${id}`);
 
 // Delete Medicine
-export const deleteMedicineToDB = (id) => {
-  return axios.delete(`${API_URL}/medicines/${id}`);
-};
+export const deleteMedicineToDB = (id) => api.delete(`/medicines/${id}`);
 
 // Update Medicine
-export const updateMedicineToDB = (id, updatedMedicine) => {
-  return axios.put(`${API_URL}/medicines/${id}`, updatedMedicine);
-};
+export const updateMedicineToDB = (id, updatedMedicine) =>
+    api.put(`/medicines/${id}`, updatedMedicine);
 
-export const markMedicineTaken = (id) => {
-  return axios.patch(`${API_URL}/medicines/${id}/taken`);
-};
+// Mark Medicine Taken
+export const markMedicineTaken = (id) => api.patch(`/medicines/${id}/taken`);

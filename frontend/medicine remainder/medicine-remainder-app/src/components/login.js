@@ -9,16 +9,15 @@ function Login({ apiUrl, onLoginSuccess }) {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
-
-    const baseUrl = (
-        apiUrl && !apiUrl.includes("localhost") ? apiUrl : DEFAULT_API_URL
-    ).replace(/\/+$/, "");
+    const baseUrl = (apiUrl || DEFAULT_API_URL).replace(/\/+$/, "");
 
     const handleSubmit = async (event) => {
         event.preventDefault();
         setError("");
+        setLoading(true);
 
         try {
             const response = await fetch(`${baseUrl}/login`, {
@@ -27,28 +26,42 @@ function Login({ apiUrl, onLoginSuccess }) {
                 body: JSON.stringify({ email: email.trim(), password })
             });
 
-            const data = await response.json();
+            const rawText = await response.text();
+            let data = {};
+            try {
+                data = rawText ? JSON.parse(rawText) : {};
+            } catch {
+                data = {};
+            }
+
             if (!response.ok) {
-                setError(data.message || "Invalid email or password.");
+                setError(
+                    data.message ||
+                    `Request failed (${response.status}) at ${baseUrl}/login`
+                );
                 return;
+            }
+
+            if (data.token) {
+                localStorage.setItem("token", data.token);
             }
 
             onLoginSuccess(data);
             navigate("/dashboard");
         } catch (err) {
-            setError("Could not connect to server.");
+            setError(`Error: ${err.message} (URL: ${baseUrl}/login)`);
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
         <div className="login-page">
             <div className="login-card">
-                <center>
-                <div className="login-icon">💊</div>
-                <h1>Medicine Reminder</h1>
-                <p>Never Miss Your Medicine!</p>
-                <h2>Login</h2>
-                </center>
+                <div className="login-icon" style={{ textAlign: "center" }}>💊</div>
+                <h1 style={{ textAlign: "center" }}>Medicine Reminder</h1>
+                <p style={{ textAlign: "center" }}>Never Miss Your Medicine!</p>
+                <h2 style={{ textAlign: "center" }}>Login</h2>
 
                 {error && <p className="error-message">{error}</p>}
 
@@ -67,8 +80,8 @@ function Login({ apiUrl, onLoginSuccess }) {
                         onChange={(e) => setPassword(e.target.value)}
                         required
                     />
-                    <button type="submit" className="primary-btn">
-                        Login
+                    <button type="submit" className="primary-btn" disabled={loading}>
+                        {loading ? "Logging in..." : "Login"}
                     </button>
                 </form>
 

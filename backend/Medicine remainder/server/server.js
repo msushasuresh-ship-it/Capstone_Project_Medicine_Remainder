@@ -9,10 +9,8 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 const JWT_SECRET = process.env.JWT_SECRET || "medicine_reminder_secret_key_2026";
 
-const allowedOrigins = [
-    "http://localhost:3000",
-    ...(process.env.CLIENT_URL ? process.env.CLIENT_URL.split(",") : [])
-]
+const extraOrigins = (process.env.CLIENT_URL || "")
+    .split(",")
     .map((url) => url.trim().replace(/\/+$/, ""))
     .filter(Boolean);
 
@@ -21,10 +19,16 @@ app.use(express.json());
 
 app.use(cors({
     origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ""))) {
+        const cleanOrigin = origin ? origin.replace(/\/+$/, "") : "";
+        if (
+            !cleanOrigin ||
+            cleanOrigin === "http://localhost:3000" ||
+            cleanOrigin.endsWith(".vercel.app") ||
+            extraOrigins.includes(cleanOrigin)
+        ) {
             return callback(null, true);
         }
-        return callback(new Error(`CORS blocked origin: ${origin}`));
+        return callback(new Error(`CORS blocked origin: ${cleanOrigin}`));
     },
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
@@ -416,6 +420,7 @@ app.delete("/medicines/:id", authMiddleware, async (req, res) => {
     } catch (error) {
         res.status(500).json({
             message: error.message
-        });
+
+        })
     }
-});
+})
